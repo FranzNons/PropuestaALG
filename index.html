@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Propuesta de Servicios — Santiago Navarro</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@300;400;500&display=swap');
+
+  :root {
+    --cream: #E8E2D9;
+    --cream-light: #F0EBE3;
+    --cream-dark: #D4CEC4;
+    --stone: #9A9188;
+    --ink: #1A1714;
+    --ink-mid: #3D3830;
+    --warm-white: #FAF7F2;
+    --accent: #2C2925;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    font-family: 'Barlow', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  /* ── DECK SHELL ── */
+  .deck {
+    width: 100vw; height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── SLIDES ── */
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: fixed;
+    bottom: 1.8rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.6rem;
+    z-index: 100;
+    background: rgba(26,23,20,0.08);
+    backdrop-filter: blur(8px);
+    padding: 0.5rem 1.2rem;
+    border-radius: 99px;
+  }
+  #dots {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .nav-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--stone);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .nav-dot.active { background: var(--ink); transform: scale(1.4); }
+  .nav-btn {
+    background: none; border: none;
+    color: var(--ink-mid); cursor: pointer;
+    font-size: 1rem; line-height: 1;
+    padding: 0.2rem 0.4rem;
+    transition: opacity 0.2s;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+  }
+  .nav-btn:hover { opacity: 0.5; }
+
+  /* ── SECTION TABS ── */
+  .section-tabs {
+    position: fixed;
+    top: 2rem;
+    right: 2rem;
+    display: flex;
+    gap: 0.5rem;
+    z-index: 100;
+  }
+  .tab {
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.9rem;
+    border-radius: 99px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    color: var(--stone);
+    background: transparent;
+    transition: all 0.3s;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active {
+    background: var(--ink);
+    color: var(--cream);
+    border-color: var(--ink);
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .display {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    text-transform: uppercase;
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+  }
+  .label {
+    font-family: 'Barlow', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+  .body-text {
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    line-height: 1.65;
+    color: var(--ink-mid);
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE 0 — PORTADA
+  ──────────────────────────────────────────────── */
+  #slide-0 {
+    background: var(--cream);
+    justify-content: flex-end;
+    padding: 4rem;
+  }
+  .cover-light {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 75% 20%, rgba(255,255,255,0.55) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 85% 60%, rgba(255,255,255,0.3) 0%, transparent 50%),
+      radial-gradient(ellipse 50% 40% at 60% 10%, rgba(255,255,255,0.4) 0%, transparent 55%);
+    pointer-events: none;
+  }
+  .cover-rule {
+    position: absolute;
+    top: 0; left: 4rem;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(to bottom, transparent, var(--cream-dark) 30%, var(--cream-dark) 70%, transparent);
+    opacity: 0.5;
+  }
+  .cover-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 3rem;
+    align-items: flex-end;
+  }
+  .cover-title {
+    font-size: clamp(5rem, 12vw, 11rem);
+    color: var(--ink);
+  }
+  .cover-subtitle {
+    font-size: clamp(1.8rem, 3.5vw, 3.2rem);
+    color: var(--stone);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .cover-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-bottom: 0.4rem;
+  }
+  .cover-detail span {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--stone);
+    font-weight: 400;
+  }
+  .cover-detail strong {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .cover-enter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    border: 1px solid var(--ink);
+    padding: 0.7rem 1.4rem;
+    align-self: flex-start;
+    transition: all 0.3s;
+  }
+  .cover-enter:hover {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE 1 — CUOTA FIJA: INTRO
+  ──────────────────────────────────────────────── */
+  #slide-1 {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 3.5rem 5rem 5rem;
+    justify-content: space-between;
+  }
+  .section-label-dark {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+  .fijo-number {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: clamp(4.5rem, 10vw, 9rem);
+    text-transform: uppercase;
+    line-height: 1;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+  }
+  .fijo-amount {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.4rem, 2.5vw, 2.2rem);
+    text-transform: uppercase;
+    color: var(--stone);
+    letter-spacing: 0.02em;
+  }
+  .fijo-roles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 1rem;
+  }
+  .fijo-role {
+    border-top: 1px solid rgba(232,226,217,0.15);
+    padding-top: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .fijo-role-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cream);
+  }
+  .fijo-role-desc {
+    font-size: 0.8rem;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--stone);
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE 2 — CUOTA FIJA: DETALLE
+  ──────────────────────────────────────────────── */
+  #slide-2 {
+    background: var(--cream-light);
+    padding: 4rem 5rem 8rem;
+    justify-content: space-between;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2.5rem;
+    flex: 1;
+    align-items: start;
+    margin-top: 2rem;
+  }
+  .detail-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .detail-col-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0.6rem;
+  }
+  .detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .detail-item-title {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .detail-item-desc {
+    font-size: 0.72rem;
+    font-weight: 300;
+    color: var(--stone);
+    line-height: 1.5;
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE 3 — POR PROYECTO: INTRO
+  ──────────────────────────────────────────────── */
+  #slide-3 {
+    background: var(--warm-white);
+    padding: 5rem 5rem 8rem;
+    justify-content: space-between;
+  }
+  .proyecto-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .proyecto-title {
+    font-size: clamp(5rem, 11vw, 10rem);
+    color: var(--ink);
+    line-height: 0.85;
+  }
+  .proyecto-intro {
+    max-width: 360px;
+    font-size: 0.9rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--stone);
+    padding-bottom: 0.8rem;
+  }
+  .categoria-pills {
+    display: flex;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+  .pill {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.5rem 1.4rem;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.25s;
+    border-radius: 2px;
+  }
+  .pill:hover, .pill.hl {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE 4 — BRAND STRATEGY
+  ──────────────────────────────────────────────── */
+  #slide-4 {
+    background: var(--cream);
+    padding: 4rem 5rem 8rem;
+    justify-content: space-between;
+  }
+  .bs-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 4rem;
+    flex: 1;
+    margin-top: 2rem;
+    align-items: start;
+  }
+  .bs-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .bs-big-title {
+    font-size: clamp(3.5rem, 7vw, 6.5rem);
+    color: var(--ink);
+    line-height: 0.88;
+  }
+  .bs-price-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--cream-dark);
+  }
+  .bs-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .bs-price-label {
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+  .bs-price-amount {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .bs-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .bs-step {
+    display: flex;
+    gap: 1.2rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--cream-dark);
+    align-items: flex-start;
+  }
+  .bs-step-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    color: var(--stone);
+    letter-spacing: 0.1em;
+    padding-top: 0.1rem;
+    min-width: 1.5rem;
+  }
+  .bs-step-content { display: flex; flex-direction: column; gap: 0.15rem; }
+  .bs-step-title {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .bs-step-desc {
+    font-size: 0.72rem;
+    font-weight: 300;
+    color: var(--stone);
+    line-height: 1.5;
+  }
+  .dsp-block {
+    margin-top: 1.5rem;
+    background: var(--ink);
+    color: var(--cream);
+    padding: 1.2rem 1.4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+  }
+  .dsp-text { display: flex; flex-direction: column; gap: 0.25rem; }
+  .dsp-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cream);
+  }
+  .dsp-desc {
+    font-size: 0.68rem;
+    font-weight: 300;
+    color: var(--stone);
+    line-height: 1.4;
+    max-width: 320px;
+  }
+  .dsp-price {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+    color: var(--cream);
+    white-space: nowrap;
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE 5 — COPY WEB
+  ──────────────────────────────────────────────── */
+  #slide-5 {
+    background: var(--cream-dark);
+    padding: 4rem 5rem 8rem;
+    justify-content: space-between;
+  }
+  .web-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 4rem;
+    flex: 1;
+    margin-top: 2rem;
+    align-items: start;
+  }
+  .web-left { display: flex; flex-direction: column; gap: 1.5rem; }
+  .web-big-title {
+    font-size: clamp(3rem, 6.5vw, 6rem);
+    color: var(--ink);
+    line-height: 0.88;
+  }
+  .web-desc {
+    font-size: 0.8rem;
+    font-weight: 300;
+    line-height: 1.65;
+    color: var(--stone);
+    max-width: 280px;
+  }
+  .web-process {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(26,23,20,0.15);
+  }
+  .web-process-item {
+    font-size: 0.68rem;
+    font-weight: 400;
+    color: var(--stone);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .web-process-item::before {
+    content: '→';
+    color: var(--ink);
+  }
+  .web-right { display: flex; flex-direction: column; gap: 0; }
+  .web-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid rgba(26,23,20,0.12);
+  }
+  .web-price-row:first-child { border-top: 1px solid rgba(26,23,20,0.12); }
+  .web-page-name {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .web-page-desc {
+    font-size: 0.68rem;
+    font-weight: 300;
+    color: var(--stone);
+  }
+  .web-page-price {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .web-en-block {
+    margin-top: 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    border: 1.5px solid var(--ink);
+  }
+  .web-en-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .web-en-price {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--ink);
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE 6 — SOCIAL MEDIA
+  ──────────────────────────────────────────────── */
+  #slide-6 {
+    background: var(--warm-white);
+    padding: 4rem 5rem 8rem;
+    justify-content: space-between;
+  }
+  .sm-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    flex: 1;
+    margin-top: 2rem;
+    align-items: start;
+  }
+  .sm-col { display: flex; flex-direction: column; gap: 0; }
+  .sm-col-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--stone);
+    padding-bottom: 0.8rem;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 0;
+  }
+  .sm-pkg-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .sm-pkg-left { display: flex; flex-direction: column; gap: 0.1rem; }
+  .sm-pkg-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+  .sm-pkg-detail {
+    font-size: 0.68rem;
+    font-weight: 300;
+    color: var(--stone);
+    letter-spacing: 0.02em;
+  }
+  .sm-pkg-price {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--ink);
+  }
+  .sm-discount-block {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1.5px solid var(--cream-dark);
+  }
+  .sm-discount-header {
+    font-size: 0.62rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--stone);
+    padding: 0.6rem 0.9rem;
+    background: var(--cream-dark);
+  }
+  .sm-discount-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .sm-discount-row:last-child { border-bottom: none; }
+  .sm-discount-label {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--ink-mid);
+  }
+  .sm-discount-pct {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 1.3rem;
+    color: var(--ink);
+  }
+  .sm-big-title {
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    color: var(--ink);
+    line-height: 0.88;
+  }
+
+  /* ────────────────────────────────────────────────
+     SLIDE 7 — RESUMEN
+  ──────────────────────────────────────────────── */
+  #slide-7 {
+    background: var(--ink);
+    padding: 4rem 5rem 8rem;
+    justify-content: space-between;
+    color: var(--cream);
+  }
+  .resumen-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    flex: 1;
+    margin-top: 2rem;
+    align-items: start;
+  }
+  .resumen-col { display: flex; flex-direction: column; gap: 0; }
+  .resumen-col-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--stone);
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid rgba(232,226,217,0.2);
+    margin-bottom: 0;
+  }
+  .resumen-row {
+    display: flex;
+    flex-direction: column;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid rgba(232,226,217,0.08);
+    gap: 0.15rem;
+  }
+  .resumen-service {
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: rgba(232,226,217,0.7);
+    line-height: 1.4;
+  }
+  .resumen-price {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--cream);
+    letter-spacing: 0.02em;
+  }
+  .resumen-total-block {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgba(232,226,217,0.2);
+    padding-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .resumen-total-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+  .resumen-total-note {
+    font-size: 0.7rem;
+    font-weight: 300;
+    color: var(--stone);
+  }
+  .resumen-big-title {
+    font-size: clamp(3rem, 6vw, 5rem);
+    color: var(--cream);
+    line-height: 0.88;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="deck">
+
+  <!-- TABS -->
+  <div class="section-tabs">
+    <button class="tab active" onclick="goTo(0)">Inicio</button>
+    <button class="tab" onclick="goTo(1)">Cuota fija</button>
+    <button class="tab" onclick="goTo(3)">Por proyecto</button>
+    <button class="tab" onclick="goTo(7)">Resumen</button>
+  </div>
+
+  <!-- ── SLIDE 0: PORTADA ── -->
+  <div class="slide active" id="slide-0">
+    <div class="cover-light"></div>
+    <div class="cover-rule"></div>
+    <div class="cover-content">
+      <div>
+        <p class="label" style="margin-bottom:0.8rem">Propuesta de servicios profesionales</p>
+        <h1 class="display cover-title">Santiago<br>Navarro</h1>
+        <p class="display cover-subtitle" style="margin-top:0.4rem">→ ALG Digital</p>
+      </div>
+      <div class="cover-meta">
+        <button class="cover-enter" onclick="goTo(1)">Ver propuesta →</button>
+        <div class="cover-detail">
+          <span>Para</span>
+          <strong>Norma Coker, CEO</strong>
+        </div>
+        <div class="cover-detail">
+          <span>Fecha</span>
+          <strong>Junio 2026</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 1: CUOTA FIJA INTRO ── -->
+  <div class="slide" id="slide-1">
+    <p class="section-label-dark">01 — Cuota fija mensual</p>
+    <div>
+      <p class="fijo-amount">Mensual · Fijo</p>
+      <h2 class="display fijo-number">$20,000<br><span style="font-size:0.45em;color:var(--stone)">MXN + IVA</span></h2>
+    </div>
+    <p style="font-size:0.62rem;font-weight:300;color:var(--stone);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:-1rem">La elaboración de cotizaciones para clientes no está incluida en este servicio</p>
+    <div class="fijo-roles">
+      <div class="fijo-role">
+        <p class="fijo-role-title">Project Manager</p>
+        <p class="fijo-role-desc">Seguimiento de proyectos, calendarización, gestión de herramientas, comunicación con clientes y apoyo en ventas.</p>
+      </div>
+      <div class="fijo-role">
+        <p class="fijo-role-title">Recursos Humanos</p>
+        <p class="fijo-role-desc">Onboarding de colaboradores, coordinación de cargas de trabajo y punto de contacto interno del equipo.</p>
+      </div>
+      <div class="fijo-role">
+        <p class="fijo-role-title">Dirección Creativa</p>
+        <p class="fijo-role-desc">Consultoría y revisión del trabajo del equipo de diseño. Retroalimentación, alineación con brief y validación de entregas.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 2: CUOTA FIJA DETALLE ── -->
+  <div class="slide" id="slide-2">
+    <p class="label">01 — Cuota fija · Actividades incluidas</p>
+    <div class="detail-grid">
+      <div class="detail-col">
+        <p class="detail-col-title">PM</p>
+        <div class="detail-item"><p class="detail-item-title">Seguimiento de proyectos</p><p class="detail-item-desc">Monitoreo de avance, riesgos de entrega y ajustes al plan de trabajo.</p></div>
+        <div class="detail-item"><p class="detail-item-title">Calendarización</p><p class="detail-item-desc">Hitos, fechas de entrega y revisiones coordinadas con todas las áreas.</p></div>
+        <div class="detail-item"><p class="detail-item-title">Gestión de herramientas</p><p class="detail-item-desc">Notion, Any.do o equivalentes actualizados y visibles para el equipo.</p></div>
+        <div class="detail-item"><p class="detail-item-title">Comunicación con clientes</p><p class="detail-item-desc">Actualizaciones, gestión de cambios de alcance y resolución de dudas.</p></div>
+        <div class="detail-item"><p class="detail-item-title">Apoyo en ventas</p><p class="detail-item-desc">Elaboración de propuestas y presencia en presentaciones con el cliente.</p></div>
+      </div>
+      <div class="detail-col">
+        <p class="detail-col-title">RH</p>
+        <div class="detail-item"><p class="detail-item-title">Onboarding</p><p class="detail-item-desc">Integración de nuevos colaboradores a procesos, herramientas y dinámica de trabajo.</p></div>
+        <div class="detail-item"><p class="detail-item-title">Cargas de trabajo</p><p class="detail-item-desc">Distribución y monitoreo de tareas entre colaboradores activos.</p></div>
+        <div class="detail-item"><p class="detail-item-title">Punto de contacto interno</p><p class="detail-item-desc">Referente para consultas operativas, dudas sobre procesos y mediación.</p></div>
+      </div>
+      <div class="detail-col">
+        <p class="detail-col-title">Dir. Creativa</p>
+        <div class="detail-item"><p class="detail-item-title">Revisión de trabajo creativo</p><p class="detail-item-desc">Verificación de respuesta al brief, tono y estándares de calidad.</p></div>
+        <div class="detail-item"><p class="detail-item-title">Retroalimentación</p><p class="detail-item-desc">Comunicación clara de ajustes y mejoras a los diseñadores por proyecto.</p></div>
+        <div class="detail-item"><p class="detail-item-title">Alineación de marca</p><p class="detail-item-desc">Consistencia visual y de posicionamiento en todos los entregables.</p></div>
+        <div class="detail-item"><p class="detail-item-title">Validación final</p><p class="detail-item-desc">Revisión y firma de aprobación antes de cualquier entrega al cliente.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 3: POR PROYECTO INTRO ── -->
+  <div class="slide" id="slide-3">
+    <p class="label">02 — Por proyecto · Tarifario de Copywriting</p>
+    <div class="proyecto-header">
+      <h2 class="display proyecto-title">Copy &<br>Estrategia</h2>
+      <p class="proyecto-intro">Servicios de copywriting y estrategia de contenido cotizados por proyecto, independientes de la cuota mensual. Tres categorías según la naturaleza del trabajo.</p>
+    </div>
+    <div class="categoria-pills">
+      <div class="pill hl" onclick="goTo(4)">Brand Strategy →</div>
+      <div class="pill" onclick="goTo(5)">Copy Web →</div>
+      <div class="pill" onclick="goTo(6)">Social Media →</div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 4: BRAND STRATEGY ── -->
+  <div class="slide" id="slide-4">
+    <p class="label">02 — Por proyecto · Brand Strategy</p>
+    <div class="bs-layout">
+      <div class="bs-left">
+        <h2 class="display bs-big-title">Brand<br>Strategy</h2>
+        <div class="bs-price-block">
+          <div class="bs-price-row">
+            <span class="bs-price-label">Proyecto base</span>
+            <span class="bs-price-amount">$5,000 MXN + IVA</span>
+          </div>
+          <div class="bs-price-row">
+            <span class="bs-price-label">Naming + IMPI + @Instagram + dominio</span>
+            <span class="bs-price-amount">$2,000 MXN + IVA</span>
+          </div>
+          <div class="bs-price-row">
+            <span class="bs-price-label">Corporativos / larga duración</span>
+            <span class="bs-price-amount" style="font-size:0.9rem;color:var(--stone)">Cotización específica</span>
+          </div>
+        </div>
+        <div class="dsp-block">
+          <div class="dsp-text">
+            <p class="dsp-title">Design System Preview</p>
+            <p class="dsp-desc">Tres caminos de diseño generados con IA — tipografía, paleta, isotipo y mockups aplicados. Hand-off formal a diseño.</p>
+          </div>
+          <p class="dsp-price">$5,000 + IVA</p>
+        </div>
+      </div>
+      <div class="bs-right">
+        <div class="bs-step"><span class="bs-step-num">01</span><div class="bs-step-content"><p class="bs-step-title">Cuestionario de brief</p><p class="bs-step-desc">Levantamiento de información sobre el negocio, objetivos y audiencia.</p></div></div>
+        <div class="bs-step"><span class="bs-step-num">02</span><div class="bs-step-content"><p class="bs-step-title">Benchmark</p><p class="bs-step-desc">Análisis del entorno competitivo e identificación de territorios disponibles.</p></div></div>
+        <div class="bs-step"><span class="bs-step-num">03</span><div class="bs-step-content"><p class="bs-step-title">Ecosistema de marca</p><p class="bs-step-desc">Valores, tono, arquetipos y territorios de comunicación.</p></div></div>
+        <div class="bs-step"><span class="bs-step-num">04</span><div class="bs-step-content"><p class="bs-step-title">Planteamiento estratégico</p><p class="bs-step-desc">Propuesta de posicionamiento con el territorio de marca definido.</p></div></div>
+        <div class="bs-step"><span class="bs-step-num">05</span><div class="bs-step-content"><p class="bs-step-title">Mensajes clave</p><p class="bs-step-desc">Propuesta de valor, tagline conceptual y mensajes por audiencia o canal.</p></div></div>
+        <div class="bs-step"><span class="bs-step-num">06</span><div class="bs-step-content"><p class="bs-step-title">Presentación y documento de cierre</p><p class="bs-step-desc">Entrega ejecutiva + documento para integrar al brandbook.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 5: COPY WEB ── -->
+  <div class="slide" id="slide-5">
+    <p class="label">02 — Por proyecto · Copy Web</p>
+    <div class="web-layout">
+      <div class="web-left">
+        <h2 class="display web-big-title">Copy<br>Web</h2>
+        <p class="web-desc">Redacción de textos para sitios web y landing pages. Siempre parte de un proceso de entendimiento del proyecto y entrega en el formato del equipo de diseño.</p>
+        <div class="web-process">
+          <p class="web-process-item">Cuestionario de brief</p>
+          <p class="web-process-item">Planteamiento light / jerarquía de mensajes</p>
+          <p class="web-process-item">Redacción del copy</p>
+          <p class="web-process-item">Hasta 2 rondas de ajustes</p>
+          <p class="web-process-item">Entrega en formato solicitado</p>
+        </div>
+      </div>
+      <div class="web-right">
+        <div class="web-price-row"><div><p class="web-page-name">Landing page</p><p class="web-page-desc">Página única de alto impacto narrativo</p></div><p class="web-page-price">$3,000 + IVA</p></div>
+        <div class="web-price-row"><div><p class="web-page-name">Home</p><p class="web-page-desc">Múltiples secciones, jerarquía completa</p></div><p class="web-page-price">$2,500 + IVA</p></div>
+        <div class="web-price-row"><div><p class="web-page-name">About Us</p><p class="web-page-desc">Narrativa de marca, historia, valores</p></div><p class="web-page-price">$1,800 + IVA</p></div>
+        <div class="web-price-row"><div><p class="web-page-name">Servicios / Productos (índice)</p><p class="web-page-desc">Presentación general de la oferta</p></div><p class="web-page-price">$1,500 + IVA</p></div>
+        <div class="web-price-row"><div><p class="web-page-name">Página individual de servicio</p><p class="web-page-desc">Descripción y argumentación por cada uno</p></div><p class="web-page-price">$1,200 + IVA</p></div>
+        <div class="web-price-row"><div><p class="web-page-name">Contacto / páginas simples</p><p class="web-page-desc">Bajo volumen de texto</p></div><p class="web-page-price">$800 + IVA</p></div>
+        <div class="web-en-block">
+          <p class="web-en-label">Versión en inglés</p>
+          <p class="web-en-price">+50% del total · + IVA</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 6: SOCIAL MEDIA ── -->
+  <div class="slide" id="slide-6">
+    <p class="label">02 — Por proyecto · Social Media</p>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:0.5rem">
+      <h2 class="display sm-big-title">Social<br>Media</h2>
+      <p style="font-size:0.72rem;font-weight:300;color:var(--stone);max-width:300px;line-height:1.6;padding-bottom:0.4rem">Copy in, copy out, hashtags e idea de diseño. La estrategia suma planeación de temáticas, propuesta al cliente y carga a plataforma.</p>
+    </div>
+    <div class="sm-layout">
+      <div class="sm-col">
+        <p class="sm-col-title">Solo redacción de copy</p>
+        <div class="sm-pkg-row"><div class="sm-pkg-left"><p class="sm-pkg-name">Paquete S</p><p class="sm-pkg-detail">Hasta 10 publicaciones · Mensual</p></div><p class="sm-pkg-price">$1,500 + IVA</p></div>
+        <div class="sm-pkg-row"><div class="sm-pkg-left"><p class="sm-pkg-name">Paquete M</p><p class="sm-pkg-detail">Hasta 20 publicaciones · Mensual</p></div><p class="sm-pkg-price">$2,500 + IVA</p></div>
+        <div class="sm-pkg-row"><div class="sm-pkg-left"><p class="sm-pkg-name">Paquete L</p><p class="sm-pkg-detail">Hasta 30 publicaciones · Mensual</p></div><p class="sm-pkg-price">$3,500 + IVA</p></div>
+      </div>
+      <div class="sm-col">
+        <p class="sm-col-title">Redacción + Estrategia de contenido</p>
+        <div class="sm-pkg-row"><div class="sm-pkg-left"><p class="sm-pkg-name">Paquete S</p><p class="sm-pkg-detail">Hasta 10 publicaciones · Mensual</p></div><p class="sm-pkg-price">$3,000 + IVA</p></div>
+        <div class="sm-pkg-row"><div class="sm-pkg-left"><p class="sm-pkg-name">Paquete M</p><p class="sm-pkg-detail">Hasta 20 publicaciones · Mensual</p></div><p class="sm-pkg-price">$5,000 + IVA</p></div>
+        <div class="sm-pkg-row"><div class="sm-pkg-left"><p class="sm-pkg-name">Paquete L</p><p class="sm-pkg-detail">Hasta 30 publicaciones · Mensual</p></div><p class="sm-pkg-price">$7,000 + IVA</p></div>
+        <div class="sm-discount-block">
+          <p class="sm-discount-header">Descuento por planeación anticipada</p>
+          <div class="sm-discount-row"><p class="sm-discount-label">2 meses · pago anticipado</p><p class="sm-discount-pct">−10%</p></div>
+          <div class="sm-discount-row"><p class="sm-discount-label">3 meses o más · pago anticipado</p><p class="sm-discount-pct">−15%</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SLIDE 7: RESUMEN ── -->
+  <div class="slide" id="slide-7">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <p style="font-size:0.65rem;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--stone)">Resumen de servicios</p>
+      <p style="font-size:0.65rem;font-weight:300;color:var(--stone);text-align:right">Todas las tarifas + IVA · La elaboración de cotizaciones no está incluida en ningún servicio</p>
+    </div>
+    <div class="resumen-grid">
+
+      <!-- Cuota fija -->
+      <div class="resumen-col">
+        <p class="resumen-col-title">Cuota fija mensual</p>
+        <div class="resumen-row"><p class="resumen-service">Project Manager</p><p class="resumen-price">Incluido</p></div>
+        <div class="resumen-row"><p class="resumen-service">Recursos Humanos</p><p class="resumen-price">Incluido</p></div>
+        <div class="resumen-row"><p class="resumen-service">Dirección Creativa</p><p class="resumen-price">Incluido</p></div>
+        <div class="resumen-row" style="margin-top:0.5rem;border-top:1px solid rgba(232,226,217,0.2);padding-top:0.8rem">
+          <p class="resumen-service" style="font-weight:500;color:var(--cream);font-size:0.75rem">Total mensual</p>
+          <p class="resumen-price" style="font-size:1.2rem">$20,000 + IVA</p>
+        </div>
+      </div>
+
+      <!-- Brand Strategy -->
+      <div class="resumen-col">
+        <p class="resumen-col-title">Brand Strategy</p>
+        <div class="resumen-row"><p class="resumen-service">Proyecto completo (proceso)</p><p class="resumen-price">$5,000 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">Design System Preview</p><p class="resumen-price">$5,000 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">Naming + IMPI + @ + dominio</p><p class="resumen-price">$2,000 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">Corporativos / larga duración</p><p class="resumen-price" style="font-size:0.75rem;color:var(--stone)">Cotización</p></div>
+      </div>
+
+      <!-- Copy Web -->
+      <div class="resumen-col">
+        <p class="resumen-col-title">Copy Web</p>
+        <div class="resumen-row"><p class="resumen-service">Landing page</p><p class="resumen-price">$3,000 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">Home</p><p class="resumen-price">$2,500 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">About Us</p><p class="resumen-price">$1,800 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">Servicios / índice</p><p class="resumen-price">$1,500 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">Página de servicio c/u</p><p class="resumen-price">$1,200 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">Contacto / simple</p><p class="resumen-price">$800 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">Versión en inglés</p><p class="resumen-price">+50%</p></div>
+      </div>
+
+      <!-- Social Media -->
+      <div class="resumen-col">
+        <p class="resumen-col-title">Social Media</p>
+        <div class="resumen-row"><p class="resumen-service">S · hasta 10 posts · solo copy</p><p class="resumen-price">$1,500 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">M · hasta 20 posts · solo copy</p><p class="resumen-price">$2,500 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">L · hasta 30 posts · solo copy</p><p class="resumen-price">$3,500 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">S · hasta 10 posts · + estrategia</p><p class="resumen-price">$3,000 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">M · hasta 20 posts · + estrategia</p><p class="resumen-price">$5,000 + IVA</p></div>
+        <div class="resumen-row"><p class="resumen-service">L · hasta 30 posts · + estrategia</p><p class="resumen-price">$7,000 + IVA</p></div>
+        <div style="margin-top:0.8rem;border:1px solid rgba(232,226,217,0.15);">
+          <p style="font-size:0.6rem;font-weight:500;letter-spacing:0.15em;text-transform:uppercase;color:var(--stone);padding:0.45rem 0.8rem;background:rgba(232,226,217,0.06);border-bottom:1px solid rgba(232,226,217,0.12)">Descuento anticipado</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.8rem;border-bottom:1px solid rgba(232,226,217,0.08)">
+            <p style="font-size:0.68rem;font-weight:300;color:rgba(232,226,217,0.6)">2 meses · pago anticipado</p>
+            <p style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.1rem;color:var(--cream)">−10%</p>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.55rem 0.8rem;">
+            <p style="font-size:0.68rem;font-weight:300;color:rgba(232,226,217,0.6)">3 meses o más · pago anticipado</p>
+            <p style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.1rem;color:var(--cream)">−15%</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav">
+    <button class="nav-btn" onclick="prev()">←</button>
+    <div id="dots"></div>
+    <button class="nav-btn" onclick="next()">→</button>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 8;
+  let current = 0;
+
+  const tabRanges = [
+    { label: 'Inicio', slides: [0] },
+    { label: 'Cuota fija', slides: [1, 2] },
+    { label: 'Por proyecto', slides: [3, 4, 5, 6] },
+    { label: 'Resumen', slides: [7] },
+  ];
+
+  function buildDots() {
+    const c = document.getElementById('dots');
+    c.innerHTML = '';
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'nav-dot' + (i === current ? ' active' : '');
+      d.onclick = () => goTo(i);
+      c.appendChild(d);
+    }
+  }
+
+  function updateTabs() {
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach((tab, i) => {
+      tab.classList.toggle('active', tabRanges[i].slides.includes(current));
+    });
+  }
+
+  function goTo(n) {
+    document.getElementById('slide-' + current).classList.remove('active');
+    current = Math.max(0, Math.min(TOTAL - 1, n));
+    document.getElementById('slide-' + current).classList.add('active');
+    buildDots();
+    updateTabs();
+  }
+
+  function next() { goTo(current + 1); }
+  function prev() { goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prev();
+  });
+
+  // Touch swipe
+  let tx = 0;
+  document.addEventListener('touchstart', e => tx = e.touches[0].clientX);
+  document.addEventListener('touchend', e => {
+    const dx = tx - e.changedTouches[0].clientX;
+    if (Math.abs(dx) > 40) dx > 0 ? next() : prev();
+  });
+
+  buildDots();
+</script>
+</body>
+</html>
